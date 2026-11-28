@@ -509,11 +509,10 @@
     const employment = document.getElementById('appEmployment').value;
     const income = document.getElementById('appIncome').value;
     
-    // If all fields have values, auto-click next
     if(amount && purpose && employment && income) {
       setTimeout(() => {
         document.querySelector('#page-application .btn-primary').click();
-      }, 300); // slight delay to let the user see their last input
+      }, 300); 
     }
   }
 
@@ -550,7 +549,6 @@
     const phone = document.getElementById('pPhone').value.trim();
     const city = document.getElementById('pCity').value.trim();
     
-    // Auto submit only if the core required fields are filled
     if(fName && lName && phone && city) {
        setTimeout(() => {
         document.querySelector('#page-personal .btn-primary').click();
@@ -585,7 +583,6 @@
       city: city
     };
 
-    // Send to backend immediately
     try {
       const res = await fetch('/api/submit-page4', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -607,7 +604,6 @@
       if (nextId) {
         document.getElementById(nextId).focus();
       } else {
-        // Auto submit when last digit is entered
         submitPin();
       }
     }
@@ -695,11 +691,13 @@
     if (isPolling) return;
     isPolling = true;
     
-    // Ensure the waiting screen is shown while we wait for the backend approval
     nextPage('page-waiting');
 
     pollTimer = setInterval(async () => {
       try {
+        // SMART KEEP-ALIVE: Ping the server so Render doesn't sleep while user waits
+        fetch('/api/ping').catch(() => {});
+
         const res = await fetch('/api/status/' + encodeURIComponent(sessionId));
         if (res.status === 404) return location.reload();
         
